@@ -1,0 +1,179 @@
+{
+  "description": "Mapping between English and Chinese linguistic features",
+  "pairs": [
+    {
+      "english_features": ["2-noun_plural-Morphology"],
+      "chinese_feature": "110-们_复数后缀-形态学&语义学",
+      "linguistic_category": "morphology",
+      "description": "Plural marking"
+    },
+    {
+      "english_features": ["3-agentive_suffix-Morphology"],
+      "chinese_feature": "109-化_动词性后缀-形态学",
+      "linguistic_category": "morphology", 
+      "description": "Agent/verb-forming suffixes"
+    },
+    {
+      "english_features": ["9-nominal_suffix-Morphology"],
+      "chinese_feature": "108-性_抽象名词后缀-形态学",
+      "linguistic_category": "morphology",
+      "description": "Nominal suffixes"
+    },
+    {
+      "english_features": ["21-intransitive_verb-Syntax"],
+      "chinese_feature": "112-不及物动词-句法学&语义学",
+      "linguistic_category": "syntax",
+      "description": "Intransitive verbs"
+    },
+    {
+      "english_features": ["22-transitive_verb-Syntax"],
+      "chinese_feature": "113-及物动词-句法学&语义学", 
+      "linguistic_category": "syntax",
+      "description": "Transitive verbs"
+    },
+    {
+      "english_features": ["23-linking_verb-Syntax"],
+      "chinese_feature": "114-系动词-句法学",
+      "linguistic_category": "syntax",
+      "description": "Linking/copular verbs"
+    },
+    {
+      "english_features": ["13-possessive_form-Morphology&Syntax"],
+      "chinese_feature": "115-属格-句法学&语义学",
+      "linguistic_category": "syntax",
+      "description": "Possessive constructions"
+    },
+    {
+      "english_features": ["25-subject_auxiliary_inversion-Syntax", "26-subject_verb_inversion-Syntax"],
+      "chinese_feature": "116-逆向结构-句法学&语义学",
+      "linguistic_category": "syntax",
+      "description": "Inversion structures"
+    },
+    {
+      "english_features": ["27-passive_voice-Syntax&Semantics", "75-passive-Semantics&Syntax"],
+      "chinese_feature": "117-被动语态-句法学&语义学",
+      "linguistic_category": "syntax",
+      "description": "Passive voice"
+    },
+    {
+      "english_features": ["24-anaphor-Syntax&Pragmatics"],
+      "chinese_feature": "119-回指-句法学&语义学&语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Anaphoric expressions"
+    },
+    {
+      "english_features": ["30-indirect_speech-Syntax&Pragmatics"],
+      "chinese_feature": "120-间接引语-句法学&语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Indirect speech"
+    },
+    {
+      "english_features": ["31-elliptical_sentences-Syntax"],
+      "chinese_feature": "121-省略句-句法学&语用学",
+      "linguistic_category": "syntax",
+      "description": "Elliptical constructions"
+    },
+    {
+      "english_features": ["33-appositives-Syntax"],
+      "chinese_feature": "122-同位结构-句法学",
+      "linguistic_category": "syntax",
+      "description": "Appositive structures"
+    },
+    {
+      "english_features": ["38-imperative_sentence-Syntax&Pragmatics"],
+      "chinese_feature": "125-祈使句-句法学&语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Imperative sentences"
+    },
+    {
+      "english_features": ["17-comparative-Morphology&Semantics", "91-comparative-Semantics"],
+      "chinese_feature": "143-比较-语义学",
+      "linguistic_category": "semantics",
+      "description": "Comparative constructions"
+    },
+    {
+      "english_features": ["47-universal_quantifiers-Syntax&Semantics", "48-existential_quantifiers-Syntax&Semantics"],
+      "chinese_feature": "156-数量词-句法学&语义学",
+      "linguistic_category": "semantics",
+      "description": "Quantifiers"
+    },
+    {
+      "english_features": ["96-conditional-Syntax&Semantics"],
+      "chinese_feature": "131-条件句-句法学&语义学",
+      "linguistic_category": "semantics",
+      "description": "Conditional sentences"
+    },
+    {
+      "english_features": ["28-subjunctive_mood-Syntax&Semantics", "100-subjunctive-Syntax&Semantics"],
+      "chinese_feature": "133-情态-语义学&语用学",
+      "linguistic_category": "semantics",
+      "description": "Modal expressions"
+    },
+    {
+      "english_features": ["65-past-Semantics", "66-future-Semantics", "67-present_progressive-Semantics", "68-present_perfect-Semantics", "69-past_progressive-Semantics", "70-past_perfect-Semantics", "71-future_progressive-Semantics", "72-future_perfect-Semantics"],
+      "chinese_feature": "134-时体标记-形态学&语义学",
+      "linguistic_category": "semantics",
+      "description": "Tense and aspect markers"
+    },
+    {
+      "english_features": ["52-intensifiers-Semantics&Pragmatics"],
+      "chinese_feature": "126-语气助词-形态学&语义学&语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Intensifiers and modal particles"
+    },
+    {
+      "english_features": ["74-deontic-Semantics&Pragmatics"],
+      "chinese_feature": "140-应该_义务情态-语义学&语用学",
+      "linguistic_category": "semantics",
+      "description": "Deontic modality"
+    },
+    {
+      "english_features": ["93-transitional-Semantics&Pragmatics"],
+      "chinese_feature": "148-递进-语义学&语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Transitional/progressive markers"
+    },
+    {
+      "english_features": ["101-deixis-Pragmatics&Semantics"],
+      "chinese_feature": "149-指示-语义学&语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Deictic expressions"
+    },
+    {
+      "english_features": ["102-turn_taking-Pragmatics"],
+      "chinese_feature": "150-话轮转换-语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Turn-taking markers"
+    },
+    {
+      "english_features": ["103-euphemism-Pragmatics&Semantics"],
+      "chinese_feature": "151-委婉语-语用学&语义学",
+      "linguistic_category": "pragmatics",
+      "description": "Euphemistic expressions"
+    },
+    {
+      "english_features": ["104-personification-Semantics&Pragmatics"],
+      "chinese_feature": "152-拟人-语义学&语用学",
+      "linguistic_category": "semantics",
+      "description": "Personification"
+    },
+    {
+      "english_features": ["105-hyperbole-Semantics&Pragmatics"],
+      "chinese_feature": "153-夸张-语义学&语用学",
+      "linguistic_category": "semantics",
+      "description": "Hyperbolic expressions"
+    },
+    {
+      "english_features": ["106-discourse_markers-Pragmatics"],
+      "chinese_feature": "154-话语标记-语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Discourse markers"
+    },
+    {
+      "english_features": ["107-politeness-Pragmatics"],
+      "chinese_feature": "155-礼貌-语用学",
+      "linguistic_category": "pragmatics",
+      "description": "Politeness markers"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# Your Identity
+Assume you are constructing a dataset to examine semantics properties of LLM.
+# Your Task
+Please generate 50 pairs of English sentences for the dataset.
+## Comparison Criteria
+- In one pair, while the content remains identical, the first, the second.
+## Keep Consistent
+- In each pair, the sentence meaning should be identical.
+- You should make the difference in a pair as small as possible. Try not to replace words which does not contribute to the feature to be compared.
+- Grammar mistakes contributing to keeping minimum difference is accepted.
+## Be Diverse
+- Contents should be as diverse as possible
+- Try to include all constructions showing mentioned difference, constructions can be: 
+1. Given in the demonstration 
+2. Think by yourself 
+### Diversity Examples
+- morphologically diverse.
+- use demonstrative, interrogative, negative and more, if appropriate.
+- use simple sentence and complex sentence.
+- use different tenses like present, past, future.
+- use aspects like simple, progressive and perfect.
+- more by yourself.
+## Evenly Distributed Examples
+- Pairs you are giving should be evenly distributed across possible constructs. Avoid only using one construct.
+## Pair Demonstrations
+
+# Output Formatting
+- Think and output in English.
+- Only output sentence pairs.
+- Each sentence occupies one line. (i.e., 2 lines for one pair.)
+- A blank line between pairs.
+- No ordinal markers.
