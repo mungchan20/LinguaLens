@@ -1,4 +1,4 @@
-# LinguaLens — Quick Usage Guide
+# LinguaLens [EMNLP 2025]
 
 *This repo accompanies the paper **“LinguaLens: Towards Interpreting Linguistic Mechanisms of Large Language Models via Sparse Auto-Encoder” (EMNLP 2025)**. It provides code to discover and manipulate linguistic features in LLMs using SAEs (PS/PN/**FRC**, cross-layer trends, EN–ZH overlap, and intervention/visualization utilities).*
 
