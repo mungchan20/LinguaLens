@@ -7,9 +7,18 @@ and model management.
 
 import os
 import json
+from pathlib import Path
 from typing import List, Dict, Any, Optional
-import torch
-import transformers
+
+try:
+    import torch
+except ImportError:  # pragma: no cover - exercised in lightweight test envs
+    torch = None
+
+try:
+    import transformers
+except ImportError:  # pragma: no cover - exercised in lightweight test envs
+    transformers = None
 
 
 def load_text_data(file_path: str) -> List[str]:
@@ -30,6 +39,14 @@ def load_text_data(file_path: str) -> List[str]:
     
     if not lines:
         raise ValueError(f"No valid lines found in {file_path}")
+    if len(lines) < 2:
+        raise ValueError(
+            f"Feature file must contain at least one positive/counterfactual pair: {file_path}"
+        )
+    if len(lines) % 2 != 0:
+        raise ValueError(
+            f"Feature file must contain an even number of alternating positive/counterfactual lines: {file_path}"
+        )
         
     return lines
 
@@ -42,13 +59,14 @@ def save_json_results(results: Dict[str, Any], output_path: str) -> None:
         results: Results dictionary to save
         output_path: Output file path
     """
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    
-    with open(output_path, "w", encoding="utf-8") as f:
+    output_file = Path(output_path)
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_file, "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
 
-def setup_tokenizer(model_path: str) -> transformers.AutoTokenizer:
+def setup_tokenizer(model_path: str) -> Any:
     """
     Setup and configure tokenizer for the model.
     
@@ -58,6 +76,9 @@ def setup_tokenizer(model_path: str) -> transformers.AutoTokenizer:
     Returns:
         Configured tokenizer
     """
+    if transformers is None:
+        raise ImportError("transformers is required to load a tokenizer")
+
     tokenizer = transformers.AutoTokenizer.from_pretrained(model_path)
     
     if tokenizer.pad_token_id is None:
@@ -74,7 +95,7 @@ def get_available_device() -> str:
     Returns:
         Device string (cuda:X or cpu)
     """
-    if torch.cuda.is_available():
+    if torch is not None and torch.cuda.is_available():
         return f"cuda:{torch.cuda.current_device()}"
     else:
         return "cpu"

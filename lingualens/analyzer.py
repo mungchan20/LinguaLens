@@ -7,13 +7,27 @@ linguistic features in language models using SAE activations.
 
 import os
 from typing import Dict, List, Any, Optional, Union
-import torch
-import transformers
-from opensae.transformer_with_sae import TransformerWithSae
-from opensae import OpenSae
+
+try:
+    import torch
+except ImportError:  # pragma: no cover - exercised in lightweight test envs
+    torch = None
+
+try:
+    from opensae.transformer_with_sae import TransformerWithSae
+    from opensae import OpenSae
+except ImportError:  # pragma: no cover - exercised in lightweight test envs
+    TransformerWithSae = Any
+    OpenSae = None
 
 from .metrics import compute_layer_stats, get_top_features_by_frc
-from .utils import load_text_data, setup_tokenizer, get_available_device, ProgressLogger
+from .utils import (
+    load_text_data,
+    save_json_results,
+    setup_tokenizer,
+    get_available_device,
+    ProgressLogger,
+)
 
 
 class LinguisticAnalyzer:
@@ -46,7 +60,7 @@ class LinguisticAnalyzer:
         # Cache for loaded models
         self._model_cache = {}
     
-    def _get_sae_model(self, layer_idx: int) -> TransformerWithSae:
+    def _get_sae_model(self, layer_idx: int) -> Any:
         """
         Get or load SAE model for specific layer.
         
@@ -63,6 +77,8 @@ class LinguisticAnalyzer:
         
         if not os.path.exists(sae_path):
             raise FileNotFoundError(f"SAE model not found: {sae_path}")
+        if OpenSae is None:
+            raise ImportError("opensae is required to load SAE models")
         
         # Load SAE and create wrapped model
         sae = OpenSae.from_pretrained(sae_path)
@@ -211,7 +227,6 @@ class LinguisticAnalyzer:
                 feature_name = os.path.splitext(os.path.basename(feature_file))[0]
                 output_file = os.path.join(output_dir, f"{feature_name}_analysis.json")
                 
-                from .utils import save_json_results
                 save_json_results(feature_results, output_file)
                 
                 # Add to batch results
@@ -241,5 +256,5 @@ class LinguisticAnalyzer:
     def clear_cache(self):
         """Clear the model cache to free up memory."""
         self._model_cache.clear()
-        if torch.cuda.is_available():
+        if torch is not None and torch.cuda.is_available():
             torch.cuda.empty_cache()

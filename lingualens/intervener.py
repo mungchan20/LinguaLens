@@ -6,13 +6,23 @@ on language models using SAE activations, including ablation and enhancement.
 """
 
 import os
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Union
-import torch
-import transformers
-from opensae.transformer_with_sae import TransformerWithSae, InterventionConfig
-from opensae import OpenSae
 
-from .utils import setup_tokenizer, get_available_device, ProgressLogger
+try:
+    import torch
+except ImportError:  # pragma: no cover - exercised in lightweight test envs
+    torch = None
+
+try:
+    from opensae.transformer_with_sae import TransformerWithSae, InterventionConfig
+    from opensae import OpenSae
+except ImportError:  # pragma: no cover - exercised in lightweight test envs
+    TransformerWithSae = Any
+    InterventionConfig = Any
+    OpenSae = None
+
+from .utils import save_json_results, setup_tokenizer, get_available_device, ProgressLogger
 
 
 class Intervener:
@@ -49,6 +59,8 @@ class Intervener:
         """Load SAE and transformer models."""
         if not os.path.exists(self.sae_path):
             raise FileNotFoundError(f"SAE model not found: {self.sae_path}")
+        if OpenSae is None:
+            raise ImportError("opensae is required to run intervention experiments")
         
         print(f"Loading SAE from {self.sae_path}")
         sae = OpenSae.from_pretrained(self.sae_path)
@@ -98,10 +110,11 @@ class Intervener:
         }
         
         # Create output directory
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        output_file = Path(output_path)
+        output_file.parent.mkdir(parents=True, exist_ok=True)
         
         # Open output file for writing
-        with open(output_path, "w", encoding="utf-8") as out_file:
+        with open(output_file, "w", encoding="utf-8") as out_file:
             out_file.write(f"Experiment: {experiment_results['experiment_name']}\n\n")
             out_file.write(f"[INPUT PROMPT]: {input_prompt}\n\n")
             out_file.write(f"[INTERVENTION INDICES]: {intervention_indices}\n\n")
@@ -123,7 +136,7 @@ class Intervener:
                 "control": None
             }
             
-            with open(output_path, "a", encoding="utf-8") as out_file:
+            with open(output_file, "a", encoding="utf-8") as out_file:
                 out_file.write(f"--- Generation {generation} ---\n")
                 
                 # Ablation: set intervention indices to 0
@@ -188,23 +201,22 @@ class Intervener:
             experiment_results["conditions"]["enhancement"].append(enhancement_output)
             experiment_results["conditions"]["control"].append(control_output)
             
-            print(f"Generation {generation} completed and written to {output_path}.")
+            print(f"Generation {generation} completed and written to {output_file}.")
         
         progress.finish()
         
         # Save structured results
-        results_json_path = output_path.replace('.txt', '_results.json')
-        from .utils import save_json_results
-        save_json_results(experiment_results, results_json_path)
+        results_json_path = output_file.with_name(f"{output_file.stem}_results.json")
+        save_json_results(experiment_results, str(results_json_path))
         
-        print(f"\n✅ Experiment complete! Results saved to {output_path}")
+        print(f"\n✅ Experiment complete! Results saved to {output_file}")
         print(f"Structured results saved to {results_json_path}")
         
         return experiment_results
     
     def _generate_with_intervention(
         self,
-        inputs: Dict[str, torch.Tensor],
+        inputs: Dict[str, Any],
         max_new_tokens: int,
         temperature: float
     ) -> str:

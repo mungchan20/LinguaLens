@@ -9,7 +9,9 @@
 ```bash
 git clone https://github.com/THU-KEG/LinguaLens
 cd LinguaLens
-conda create -n lingualens python=3.10 -y && conda activate lingualens
+git submodule update --init --recursive
+conda create -n lingualens python=3.12 -y && conda activate lingualens
+pip install -e ./OpenSAE
 pip install -r requirements.txt
 pip install -e .
 ```
@@ -17,6 +19,7 @@ pip install -e .
 **Prereqs**
 
 * A base LLM (e.g., `Llama-3.1-8B`) available via `transformers`.
+* `OpenSAE` is vendored in this repo as a git submodule and currently requires **Python 3.12+**.
 * Per-layer **OpenSAE** checkpoints, organized as:
 
   ```
@@ -54,15 +57,16 @@ def export_feature_txt(feature, language, out_path):
     subset = subset.sort("pair_index")
     lines = []
     for r in subset:
-        lines.append(r["sentence1"].strip())  # positive (odd)
-        lines.append(r["sentence2"].strip())  # counterfactual (even)
+        lines.append(r["sentence1"].strip())  # positive (index 0, 2, 4, ...)
+        lines.append(r["sentence2"].strip())  # counterfactual (index 1, 3, 5, ...)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     Path(out_path).write_text("\n".join(lines), encoding="utf-8")
 
 export_feature_txt("passive_voice", "English", "data/features/passive_voice.txt")
 ```
 
-> The **alternating line** format (odd=phenomenon, even=counterfactual) is required by the PS/PN/FRC calculators.
+> The **alternating line** format is required by the PS/PN/FRC calculators:
+> line 1 / index 0 = positive example (`sentence1`), line 2 / index 1 = counterfactual (`sentence2`), and so on.
 
 ### 2) (Optional) Vector-list files for bilingual overlap
 

@@ -6,7 +6,20 @@ for analyzing linguistic features in SAE activations.
 """
 
 from typing import Dict, List, Any, Tuple
-import torch
+
+
+def _split_sentence_pairs(structured_data: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """
+    Split structured data into positive and counterfactual sentence groups.
+
+    The feature files use alternating lines where `sentence1` is the positive
+    example and `sentence2` is the counterfactual. `TransformerWithSae`
+    preserves the original order and assigns 0-based `sentence_id` values, so
+    even IDs are treated as positive examples and odd IDs as counterfactuals.
+    """
+    pos_sents = [s for s in structured_data if s["sentence_id"] % 2 == 0]
+    neg_sents = [s for s in structured_data if s["sentence_id"] % 2 == 1]
+    return pos_sents, neg_sents
 
 
 def compute_ps_pn_frc(structured_data: List[Dict], base_vector: int) -> Tuple[float, float, float]:
@@ -20,9 +33,8 @@ def compute_ps_pn_frc(structured_data: List[Dict], base_vector: int) -> Tuple[fl
     Returns:
         Tuple of (ps, pn, frc) values
     """
-    # Split positive (odd) and negative (even) sentences
-    pos_sents = [s for s in structured_data if s["sentence_id"] % 2 == 1]
-    neg_sents = [s for s in structured_data if s["sentence_id"] % 2 == 0]
+    # Feature files are stored as alternating positive/counterfactual pairs.
+    pos_sents, neg_sents = _split_sentence_pairs(structured_data)
     
     num_pos = len(pos_sents)
     num_neg = len(neg_sents)
@@ -62,9 +74,8 @@ def compute_layer_stats(structured_data: List[Dict]) -> Dict[int, Dict[str, floa
     Returns:
         Dictionary mapping base_vector -> {"ps": ps, "pn": pn, "frc": frc, "avg_max_activation": avg}
     """
-    # Split positive and negative sentences
-    pos_sents = [s for s in structured_data if s["sentence_id"] % 2 == 1] 
-    neg_sents = [s for s in structured_data if s["sentence_id"] % 2 == 0]
+    # Feature files are stored as alternating positive/counterfactual pairs.
+    pos_sents, neg_sents = _split_sentence_pairs(structured_data)
     
     num_pos, num_neg = len(pos_sents), len(neg_sents)
     
