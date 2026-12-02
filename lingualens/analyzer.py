@@ -16,8 +16,8 @@ except ImportError:  # pragma: no cover - exercised in lightweight test envs
     torch = None
 
 try:
-    from opensae.transformer_with_sae import TransformerWithSae
-    from opensae import OpenSae
+    from opensae.transformer_with_sae import TransformerWithSae # LLM 중간에 SAE 끼워넣은 모델
+    from opensae import OpenSae # SAE 체크포인트(저장된 학습완료 가중치) 불러오는 도구
 except ImportError:  # pragma: no cover - exercised in lightweight test envs
     TransformerWithSae = Any
     OpenSae = None
@@ -32,7 +32,7 @@ from .utils import (
 )
 
 
-class LinguisticAnalyzer:
+class LinguisticAnalyzer: # SAE로 LLM의 언어특징을 분석하고 층마다 PS/PN/FRC를 계산한다
     """
     Main analyzer for linguistic features using Sparse Autoencoders.
     
@@ -43,7 +43,7 @@ class LinguisticAnalyzer:
     def __init__(
         self,
         model_path: str,
-        sae_path_template: str = "/path/to/sae/layer_{:02d}",
+        sae_path_template: str = "/path/to/sae/layer_{:02d}", # SAE 폴더 경로 틀
         device: Optional[str] = None
     ):
         """
@@ -60,9 +60,10 @@ class LinguisticAnalyzer:
         self.tokenizer = setup_tokenizer(model_path)
         
         # Cache for loaded models
+        # 한 번 불러온 모델을 보관해두는 캐시 창고
         self._model_cache = {}
     
-    def _get_sae_model(self, layer_idx: int) -> Any:
+    def _get_sae_model(self, layer_idx: int) -> Any: # 층 번호로 모델 불러오기
         """
         Get or load SAE model for specific layer.
         
@@ -71,26 +72,43 @@ class LinguisticAnalyzer:
             
         Returns:
             TransformerWithSae model for the specified layer
+
+                    layer_idx=15 요청
+         ├ 캐시에 있나? ── 있음 → 바로 반환
+         └ 없음
+            ├ "/.../layer_15" 경로 만들기
+            ├ 폴더 있나? / opensae 설치됐나? → 아니면 에러
+            ├ SAE 체크포인트 읽기
+            ├ Llama 본체 로드 + SAE 연결 + 훅 등록
+            ├ 캐시에 저장
+            └ 반환
         """
-        if layer_idx in self._model_cache:
-            return self._model_cache[layer_idx]
-        
+        # 1. 캐시 확인
+        if layer_idx in self._model_cache: # 이 번호로 키가 이미 있나?
+            return self._model_cache[layer_idx] # 있으면 return으로 함수를 끝냄    
+                                                # 없으면 아래 코드 실행
+
+        # 2. 경로 만들기
         sae_path = self.sae_path_template.format(layer_idx)
-        
+
+        # 3. 안전 확인 (일찍 실패하기)
         if not os.path.exists(sae_path):
             raise FileNotFoundError(f"SAE model not found: {sae_path}")
         if OpenSae is None:
             raise ImportError("opensae is required to load SAE models")
-        
+
+        # 4. 실제 로드
         # Load SAE and create wrapped model
         sae = OpenSae.from_pretrained(sae_path)
         model = TransformerWithSae(self.model_path, sae, self.device)
-        
+
+        # 5. 저장하고 돌려주기
         # Cache the model
         self._model_cache[layer_idx] = model
         
         return model
-    
+
+    # "특징 파일 하나"와 "층 목록"을 받아서 층마다 그 특징을 가장 잘 나타내는 base vector 찾아 정리한 결과표 돌려줌
     def analyze_feature(
         self,
         feature_file: str,
@@ -108,9 +126,11 @@ class LinguisticAnalyzer:
         Returns:
             Dictionary containing analysis results for each layer
         """
+        # 1. 파일 읽기
         # Load text data
         lines = load_text_data(feature_file)
-        
+
+        # 2. 결과 상자 준비 (요청 정보는 먼저 채우고 분석 결과는 비워뒀다가 반복문에서 채움)
         results = {
             "feature_file": feature_file,
             "total_examples": len(lines),
@@ -119,25 +139,33 @@ class LinguisticAnalyzer:
             "layer_results": {},
             "unified_results": []
         }
-        
+
+        # 3. 진행표시기
         progress = ProgressLogger(len(layers), "Analyzing layers")
-        
+
+        4. 층마다 반복
         for layer_idx in layers:
+            # 4.1 한 층 분석하기
             try:
-                layer_stats = self._analyze_single_layer(lines, layer_idx)
-                
+                layer_stats = self._analyze_single_layer(lines, layer_idx) # analyze_single_layer는 이 층의 모델을 불러와서 문장을 돌린 다음 PS/PN/FRC 계산
+
+                # 4.2 결과가 있을때만 정리
                 if layer_stats:
+                    # 4.3 상위 k개 뽑기
                     # Get top features by FRC
-                    top_features = get_top_features_by_frc(layer_stats, top_k)
-                    
+                    top_features = get_top_features_by_frc(layer_stats, top_k) # FRC 점수 기준으로 정렬
+
+                    # 4.4 층 결과 저장
                     results["layer_results"][layer_idx] = {
                         "total_base_vectors": len(layer_stats),
                         "top_features": top_features,
                         "full_stats": layer_stats
                     }
-                    
+
+                    # 4.5 특징 이름 뽑기
                     # Add to unified results
                     feature_name = os.path.splitext(os.path.basename(feature_file))[0]
+                    # 4.6 상위 3개를 평평한 표로
                     for base_vector, frc_score in top_features[:3]:  # Top 3 for unified
                         stats = layer_stats[base_vector]
                         results["unified_results"].append({
@@ -149,14 +177,17 @@ class LinguisticAnalyzer:
                             "frc": stats["frc"],
                             "avg_max_activation": stats["avg_max_activation"]
                         })
-                
+
+                # 4.7 진행 표시
                 progress.update()
-                
+
+            # 5. 에러 처리
             except Exception as e:
                 print(f"⚠️ Error analyzing layer {layer_idx}: {e}")
                 results["layer_results"][layer_idx] = {"error": str(e)}
                 progress.update()
-        
+
+        # 6. 마무리
         progress.finish()
         return results
     
