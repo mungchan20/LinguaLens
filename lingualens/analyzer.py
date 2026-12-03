@@ -5,6 +5,10 @@ Core linguistic feature analyzer using Sparse Autoencoders.
 
 This module provides the main LinguisticAnalyzer class for analyzing
 linguistic features in language models using SAE activations.
+
+언어 특징을 분석하는 메인 파일
+문장 쌍 파일을 넣으면 층마다 그 특징을 가장 잘 나타내는 SAE 벡터(기저 벡터)를 찾아서 순위표로 만들어주는 파일
+논문의 "특징 추출" 부분(PS,PN,FRC 계산)에 해당
 """
 
 import os
@@ -203,19 +207,23 @@ class LinguisticAnalyzer: # SAE로 LLM의 언어특징을 분석하고 층마다
             Dictionary of statistics for each base vector
         """
         # Get model for this layer
+        # 1. 모델 가져오기
         model = self._get_sae_model(layer_idx)
-        
+
+        # 2. 문장을 숫자로 바꾸기
         # Encode text
         encodings = self.tokenizer(
             lines, 
-            return_tensors="pt", 
+            return_tensors="pt", # 결과를 파이토치 텐서로 돌려달라는 뜻
             padding=True, 
-            truncation=True
-        ).to(self.device)
-        
+            truncation=True # 너무 긴 문장은 자르는 옵션(Llama의 한계 길이)
+        ).to(self.device) # 텐서를 GPU로 옯김
+
+        # 3. 모델 실행하고 SAE 활성값 모으기
         # Extract SAE activations
         structured_data = model.extract_data(encodings, self.tokenizer)
-        
+
+        # 4. 통계 계산해서 돌려주기
         # Compute statistics
         return compute_layer_stats(structured_data)
     
