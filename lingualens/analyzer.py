@@ -226,7 +226,9 @@ class LinguisticAnalyzer: # SAE로 LLM의 언어특징을 분석하고 층마다
         # 4. 통계 계산해서 돌려주기
         # Compute statistics
         return compute_layer_stats(structured_data)
-    
+
+    # analyze_feature는 특징 파일 하나를 분석하고 이 메서드는 그걸 여러 파일에 대해 반복하면서 파일마다 결과를 JSON으로 저장하고 마지막에 전체 요약도 하나 저장.
+    # 1. 함수 머리
     def batch_analyze_features(
         self,
         feature_files: List[str],
@@ -246,8 +248,10 @@ class LinguisticAnalyzer: # SAE로 LLM의 언어특징을 분석하고 층마다
         Returns:
             Summary of batch analysis results
         """
+        # 2. 저장 폴더 만들기
         os.makedirs(output_dir, exist_ok=True)
-        
+
+        # 3. 요약 상자 준비
         batch_results = {
             "total_features": len(feature_files),
             "layers_analyzed": layers,
@@ -256,36 +260,46 @@ class LinguisticAnalyzer: # SAE로 LLM의 언어특징을 분석하고 층마다
             "unified_results": [],
             "feature_summaries": {}
         }
-        
+
+        # 4. 진행 표시기
         progress = ProgressLogger(len(feature_files), "Batch analysis")
-        
+
+        # 5. 파일마다 반복
         for feature_file in feature_files:
             try:
                 # Analyze single feature
+                # 5-1. 한 특징 분석
                 feature_results = self.analyze_feature(feature_file, layers, top_k)
                 
                 # Save individual results
+                # 5-2. 특징 이름과 저장 경로 만들기
                 feature_name = os.path.splitext(os.path.basename(feature_file))[0]
                 output_file = os.path.join(output_dir, f"{feature_name}_analysis.json")
-                
+
+                # 5-3. 개별 결과 저장
                 save_json_results(feature_results, output_file)
                 
                 # Add to batch results
+                # 5-4. 전체 표에 이어 붙이기
                 batch_results["unified_results"].extend(feature_results["unified_results"])
+                # 5-5. 특징별 요약
                 batch_results["feature_summaries"][feature_name] = {
-                    "total_examples": feature_results["total_examples"],
-                    "layers_completed": len([l for l in layers if l in feature_results["layer_results"] 
+                    "total_examples": feature_results["total_examples"], # 이 특징 파일의 문장 수
+                    "layers_completed": len([l for l in layers if l in feature_results["layer_results"] # 성공적으로 분석된 층의 개수 
                                            and "error" not in feature_results["layer_results"][l]])
                 }
-                
+
+                # 5-6. 성공 처리
                 batch_results["successful_analyses"] += 1
                 progress.update()
-                
+
+            # 6. 실패 처리
             except Exception as e:
                 print(f"⚠️ Failed to analyze {feature_file}: {e}")
                 batch_results["failed_analyses"] += 1
                 progress.update()
-        
+                
+        # 7. 마무리
         progress.finish()
         
         # Save batch summary
